@@ -1,0 +1,33 @@
+version: '3.8'
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - NO_MONGO=false
+      - MOCK_MODE=false
+      - PORT=5000
+      - MONGO_URI=mongodb://mongo:27017/resume_analyzer
+    depends_on:
+      - mongo
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_BACKEND_URL=http://host.docker.internal:5000
+    # No bind mounts: serve built static files from the image so dist/index.html is available
+
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: resume_analyzer
+
+volumes:
+  mongo-data:
